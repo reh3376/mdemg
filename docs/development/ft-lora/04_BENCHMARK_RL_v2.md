@@ -1,5 +1,7 @@
 # Phases 10-12: Automated Benchmarks + Reinforcement Learning
 
+> **SUPERSEDED MODEL TARGET (2026-04-22 MoE to dense pivot):** the header's Qwen3.6-35B-A3B MoE / vllm-mlx target and the router-entropy monitoring were abandoned when the Metal 499K MTLResource ceiling on M5 Max / macOS 26 blocked MoE LoRA backward passes. Phases 10 and 11 executed against the dense model (see the EXECUTED banners below). Production is `mdemg-llm-v1`: single-tier LoRA on dense `mlx-community/Qwen3-14B-4bit`, served as GGUF Q5_K_M by llama-server on `127.0.0.1:8102`. Read the STATUS block in [`00_README_v2.md`](00_README_v2.md) before planning.
+
 **Date:** 2026-04-21 (v5.0 — three-group sampling recipes + router-entropy monitoring + val-loss early-stop per memo 07 v3.1)
 **Extends:** Implementation Plan Phases 1-9
 **Model:** Qwen3.6-35B-A3B MoE via vllm-mlx (fallback Qwen3.5-35B-A3B)

@@ -1,5 +1,7 @@
 # Research: Fine-Tuning an Open-Source LLM for MDEMG Recursive Self-Improvement
 
+> **SUPERSEDED MODEL TARGET (2026-04-22 MoE to dense pivot):** the Qwen3.6-35B-A3B MoE target and the two-tier MoE-Sieve LoRA strategy below were abandoned when the Metal 499K MTLResource ceiling on M5 Max / macOS 26 blocked MoE LoRA backward passes. Production is `mdemg-llm-v1`: single-tier LoRA on dense `mlx-community/Qwen3-14B-4bit`, served as GGUF Q5_K_M by llama-server on `127.0.0.1:8102`. Read the STATUS block in [`00_README_v2.md`](00_README_v2.md) before planning. The content below is kept as a historical record.
+
 **Date:** 2026-04-21 (v5.0 — Qwen3.6-35B-A3B upgrade + two-tier MoE LoRA + no-tool-calling policy per memo 07 v3.1)
 **Hardware:** Apple M5 Max — 128GB unified memory, 614 GB/s bandwidth
 **Model:** Qwen3.6-35B-A3B MoE (Apache 2.0, released 2026-04-16, 35B total / 3B active per token, 256 experts = 8 routed + 1 shared, Hybrid Gated DeltaNet + Gated Attention + MoE, MTP speculative decoding, 262K native context, /think + /no_think)

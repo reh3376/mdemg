@@ -1,5 +1,7 @@
 # MDEMG Fine-Tuned LLM: Implementation Plan
 
+> **SUPERSEDED MODEL TARGET (2026-04-22 MoE to dense pivot):** the header's Qwen3.6-35B-A3B MoE / vllm-mlx target and the two-tier MoE-Sieve phases were abandoned when the Metal 499K MTLResource ceiling on M5 Max / macOS 26 blocked MoE LoRA backward passes. Phase 5 executed on the dense path (see the EXECUTED notes in §Phase 5). Production is `mdemg-llm-v1`: single-tier LoRA on dense `mlx-community/Qwen3-14B-4bit`, served as GGUF Q5_K_M by llama-server on `127.0.0.1:8102`. Read the STATUS block in [`00_README_v2.md`](00_README_v2.md) before planning.
+
 **Date:** 2026-04-21 (v5.0 — Qwen3.6-35B-A3B + two-tier MoE LoRA per memo 07 v3.1) | **Last verified:** 2026-04-21
 **Model:** Qwen3.6-35B-A3B MoE via vllm-mlx (fallback Qwen3.5-35B-A3B)
 **Scope:** 13 phases + Phase 5.X expert activation profiling, 16 LLM consumers, ~70 files

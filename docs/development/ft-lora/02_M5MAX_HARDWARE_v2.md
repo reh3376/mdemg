@@ -1,5 +1,7 @@
 # M5 Max Hardware-Specific Configuration
 
+> **SUPERSEDED MODEL TARGET (2026-04-22 MoE to dense pivot):** the Qwen3.6-35B-A3B MoE target, asymmetric MXFP4 quant and two-tier MoE-Sieve LoRA memory budgets below were abandoned when the Metal 499K MTLResource ceiling on M5 Max / macOS 26 blocked MoE LoRA backward passes. Production is `mdemg-llm-v1`: single-tier LoRA on dense `mlx-community/Qwen3-14B-4bit`, served as GGUF Q5_K_M by llama-server on `127.0.0.1:8102` (vllm-mlx is not the runtime). Read the STATUS block in [`00_README_v2.md`](00_README_v2.md) before planning. The content below is kept as a historical record.
+
 **Date:** 2026-04-21 (v5.0 — Qwen3.6-35B-A3B upgrade + asymmetric quant per memo 07 v3.1)
 **Hardware:** Apple M5 Max — 18-core CPU (6 super + 12 performance), 40-core GPU with Neural Accelerators, 128GB unified memory, 614 GB/s bandwidth, Thunderbolt 5, 2TB internal SSD + unlimited external SSD
 **Model:** Qwen3.6-35B-A3B MoE (Apache 2.0, released 2026-04-16, 35B total / 3B active per token, 256 experts = 8 routed + 1 shared)
