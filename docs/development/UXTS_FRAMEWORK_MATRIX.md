@@ -130,4 +130,4 @@ Contract for all three: every declaration in the source tree MUST have an adjudi
 - `docs/guides/UXTS_DEVELOPER_GUIDE.md` (comprehensive UxTS methodology guide)
 - `docs/tests/uaits/README.md`
 - `docs/features/uaits-framework.md`
-- `AGENT_HANDOFF.md` (Governance & Testing Frameworks)
+- `CLAUDE.md` (Testing section; `AGENT_HANDOFF.md` was retired by DOC-TRUTH-001)
