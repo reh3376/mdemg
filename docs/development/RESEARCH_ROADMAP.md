@@ -1,8 +1,8 @@
 # MDEMG Research Roadmap
 
-**Document Version:** 1.3
-**Last Updated:** 2026-04-09
-**Status:** Active Development - Phases 1 & 2 Implementation Complete
+**Document Version:** 1.4
+**Last Updated:** 2026-12-08
+**Status:** Active Development - Workstreams 1 & 2 complete; Workstream 3 fine-tuning shipped (recursive retraining loop in progress)
 
 ---
 
@@ -61,7 +61,7 @@ Transform MDEMG from an inference-time memory augmentation system into a **nativ
 |------------|--------|------------|
 | 1. Hidden Layer Architecture | **COMPLETE** | 100% |
 | 2. Interceptor Agent | **COMPLETE** | 100% |
-| 3. Training Data & Fine-Tuning | **LARGELY COMPLETE** | 92% |
+| 3. Training Data & Fine-Tuning | **SHIPPED** (`mdemg-llm-v1` in production) | Recursive retraining loop in progress |
 | 4. Research & Funding | In Progress | 10% |
 
 ---
@@ -209,6 +209,8 @@ See `docs/INTERCEPTOR_DESIGN.md` for full design specification.
 
 ### Files Created (aci-claude-go)
 
+> **Historical:** `aci-claude-go` was the original host project and is superseded. The interceptor pattern now runs inside MDEMG itself (see the status above and `docs/architecture/01_Architecture.md`). The file list below is kept as a record.
+
 - `internal/interceptor/types.go` - Type definitions for interceptor
 - `internal/interceptor/interceptor.go` - Interceptor interface and implementation
 - Updated `internal/agent/types.go` - Added AgentTypeInterceptor
@@ -223,16 +225,19 @@ See `docs/INTERCEPTOR_DESIGN.md` for full design specification.
 
 ---
 
-## Workstream 3: Training Data & Model Fine-Tuning ✅ LARGELY COMPLETE
+## Workstream 3: Training Data & Model Fine-Tuning ✅ SHIPPED
 
-### Status: LARGELY COMPLETE — Pipeline Built, First Training Cycle Pending
+### Status: SHIPPED (`mdemg-llm-v1` in production; recursive retraining loop in progress)
 
 Complete LoRA fine-tuning pipeline delivered in PRs #217-250:
 - TSDB interaction recording: 16 LLM consumers, all recording
 - Export + curation pipeline: quality_filter, format_converter, dataset_versioner
 - Training pipeline: train_ft.py, evaluate_ft.py, regression_gate.py, quantize_deploy.py
 - Teacher distillation: teacher_distill.py, reward_functions.py (21 GRPO functions)
-- Remaining: first LoRA training cycle (requires 30-day data accumulation)
+
+First training cycle completed (Phase 5 SFT, 2026-04-22 → 2026-04-23). Production model `mdemg-llm-v1` is a single-tier LoRA (rank 32, α 64, 7 dense target modules) on dense `mlx-community/Qwen3-14B-4bit`, served as GGUF Q5_K_M by llama-server on `127.0.0.1:8102` since the Phase 13.5 runtime cutover (2026-05-03). Current aggregate: 0.9188 (APE-REFLECT-EVAL-REFRESH-001, 2026-07-21).
+
+Remaining: the recursive retraining loop (Phases 6, 7 and 9; see `docs/development/ft-lora/00_README_v2.md`). The next retrain is gated: PHASE-4B-GATE-DECISION-001 (2026-09-11) deferred it because the follow-rate ceiling is not classifier-quality-bound.
 
 ### Phases
 
@@ -242,16 +247,17 @@ Complete LoRA fine-tuning pipeline delivered in PRs #217-250:
 - Export in training-ready format (JSONL) via `mdemg data export`
 - Privacy scrubbing via SanitizeResponse
 
-**Phase 3.2: Synthetic Data Generation** - Not Started
+**Phase 3.2: Synthetic Data Generation** - COMPLETE (FT-LORA-DATA, 2026-04-22)
 
-- Design templates for MDEMG interaction scenarios
-- Generate synthetic examples
-- Mix with real interaction logs
+- Mixed-teacher synthesis via `neural/training/distill_driver.py`
+- Synthetic rows mixed with real interaction logs (Tier 1: 2,501 real + 999 synthetic)
+- Balanced, stratified and SHA-pinned into the Phase 5 SFT datasets
 
 **Phase 3.3: Fine-Tuning Pipeline** - COMPLETE (PRs #246-250)
 
-- Base model: Qwen3.6-35B-A3B MoE via vllm-mlx
+- Base model: dense `mlx-community/Qwen3-14B-4bit` (the Qwen3.6-35B-A3B MoE target was abandoned 2026-04-22: the Metal 499K MTLResource ceiling on M5 Max blocks MoE LoRA backward passes)
 - Training: LoRA fine-tuning with MLX on Apple Silicon
+- Serving: GGUF Q5_K_M via llama.cpp llama-server (replaced vllm-mlx / mlx_lm.server at the Phase 13.5 cutover)
 - Evaluation: per-task scoring, regression gate, deployment pipeline
 
 ### Post v1.2 Updates (2026-04-09)
@@ -303,3 +309,4 @@ See `docs/XAI_POST_DRAFTS.md` for prepared posts targeting xAI/Elon Musk for com
 | 2026-01-21 | 1.1 | Updated with Phase 1 completion, added progress summary |
 | 2026-01-21 | 1.2 | Phase 2 (Interceptor) implementation complete in aci-claude-go |
 | 2026-04-09 | 1.3 | Post v1.2 updates: Jiminy arc, FT plan v4.0, LLM migration, WS3 progress to 92% |
+| 2026-12-08 | 1.4 | WS3 corrected to shipped state: dense Qwen3-14B base (MoE abandoned 2026-04-22), first training cycle done, Phase 3.2 synthesis complete, llama-server runtime; aci-claude-go marked historical |
